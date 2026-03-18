@@ -1,0 +1,188 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  STAFF
+  MEMBER
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+enum MemberGender {
+  MALE
+  FEMALE
+  OTHER
+  PREFER_NOT_TO_SAY
+}
+
+enum MemberStatus {
+  ACTIVE
+  INACTIVE
+  LEAD
+  BLOCKED
+}
+
+enum MembershipStatus {
+  ACTIVE
+  PENDING
+  EXPIRED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  CASH
+  CARD
+  TRANSFER
+  YAPE
+  PLIN
+}
+
+enum PaymentStatus {
+  PAID
+  PENDING
+  FAILED
+  REFUNDED
+}
+
+enum ClassStatus {
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+  FULL
+}
+
+enum ReservationStatus {
+  CONFIRMED
+  CANCELLED
+  ATTENDED
+  NO_SHOW
+}
+
+model User {
+  id         String     @id @default(uuid())
+  firstName  String
+  lastName   String
+  email      String     @unique
+  password   String
+  role       UserRole   @default(STAFF)
+  phone      String?
+  avatarUrl  String?
+  status     UserStatus @default(ACTIVE)
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+}
+
+model Member {
+  id                    String               @id @default(uuid())
+  firstName             String
+  lastName              String
+  email                 String               @unique
+  phone                 String?
+  birthDate             DateTime?
+  gender                MemberGender?
+  address               String?
+  emergencyContactName  String?
+  emergencyContactPhone String?
+  status                MemberStatus         @default(ACTIVE)
+  joinedAt              DateTime             @default(now())
+  notes                 String?
+  createdAt             DateTime             @default(now())
+  updatedAt             DateTime             @updatedAt
+  memberships           Membership[]
+  payments              Payment[]
+  reservations          ClassReservation[]
+}
+
+model MembershipPlan {
+  id             String       @id @default(uuid())
+  name           String
+  description    String?
+  price          Decimal      @db.Decimal(10, 2)
+  durationInDays Int
+  features       Json
+  isActive       Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  memberships    Membership[]
+}
+
+model Membership {
+  id         String           @id @default(uuid())
+  memberId   String
+  planId     String
+  startDate  DateTime
+  endDate    DateTime
+  status     MembershipStatus @default(PENDING)
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+  member     Member           @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  plan       MembershipPlan   @relation(fields: [planId], references: [id])
+  payments   Payment[]
+
+  @@index([memberId])
+  @@index([planId])
+}
+
+model Payment {
+  id            String        @id @default(uuid())
+  memberId      String
+  membershipId  String?
+  amount        Decimal       @db.Decimal(10, 2)
+  paymentDate   DateTime
+  paymentMethod PaymentMethod
+  status        PaymentStatus @default(PENDING)
+  reference     String?
+  notes         String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  member        Member        @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  membership    Membership?   @relation(fields: [membershipId], references: [id], onDelete: SetNull)
+
+  @@index([memberId])
+  @@index([membershipId])
+}
+
+model GymClass {
+  id            String             @id @default(uuid())
+  title         String
+  description   String?
+  trainerName   String
+  date          DateTime
+  startTime     String
+  endTime       String
+  capacity      Int
+  enrolledCount Int                @default(0)
+  status        ClassStatus        @default(SCHEDULED)
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  reservations  ClassReservation[]
+
+  @@map("classes")
+}
+
+model ClassReservation {
+  id              String            @id @default(uuid())
+  classId         String
+  memberId        String
+  reservationDate DateTime          @default(now())
+  status          ReservationStatus @default(CONFIRMED)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  gymClass        GymClass          @relation(fields: [classId], references: [id], onDelete: Cascade)
+  member          Member            @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@unique([classId, memberId])
+  @@index([classId])
+  @@index([memberId])
+}

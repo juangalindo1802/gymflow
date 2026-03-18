@@ -1,0 +1,71 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color: #0f172a;
+    background:
+      radial-gradient(circle at top, rgba(13, 149, 239, 0.1), transparent 30%),
+      linear-gradient(180deg, #f8fbff 0%, #eef4f8 100%);
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  * {
+    @apply border-slate-200;
+  }
+
+  html {
+    @apply scroll-smooth;
+  }
+
+  body {
+    @apply m-0 min-h-screen bg-slate-100 font-sans text-slate-900;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  a {
+    @apply text-inherit no-underline;
+  }
+
+  #root {
+    @apply min-h-screen;
+  }
+}
+
+@layer components {
+  .app-shell {
+    @apply min-h-screen bg-[radial-gradient(circle_at_top,_rgba(13,149,239,0.08),_transparent_24%),linear-gradient(180deg,#f8fbff_0%,#eef4f8_100%)];
+  }
+
+  .panel-surface {
+    @apply rounded-[30px] border border-white/70 bg-white/95 shadow-soft backdrop-blur-xl;
+  }
+
+  .glass-surface {
+    @apply rounded-[28px] border border-white/10 bg-white/5 backdrop-blur-xl;
+  }
+
+  .section-grid {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .dashboard-grid {
+    @apply grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px];
+  }
+
+  .table-shell {
+    @apply overflow-hidden rounded-[30px] border border-white/70 bg-white/95 shadow-soft backdrop-blur-xl;
+  }
+}
